@@ -70,21 +70,23 @@ SynthDef(
 				[(120 / divisor), atk, sus, rel, (perfectFifth * 2), 1.0, (perfectFifth * 4), 2.0, 1.2, 1.0.rand2, 0.5],
 			];
 
-			// The scheduled times in the baseScore need to get updated every time the score gets repeated, or they all get played at once starting at time 0. For the version above, need to add (120/divisor) + atk + sus + rel (720 total) to every iteration.
-			score = baseScore;
-            if (divisor > 1)
-			{
-				(divisor - 1).do {
-				| i |
-				var lastNote = score.last, // Get current last note of score
-				delay = lastNote[0] + lastNote[1] + lastNote[2] + lastNote[3]; // Calculate new "zero time" to add to scheduled note times of next repeat
-				baseScore.size.do { // iterate through baseScore, adding delay to first element
-					| i |
-					baseScore[i][0] = baseScore[i][0] + delay;
-				};
-				score = score ++ baseScore;
-			};} {};
+			// Scheduling code below fixed by GitHub Copilot (which I am ashamed of) and I don't fully understand it. Work to understand it!
+			score = [];
+			divisor.do { |rep|
+				var offset = rep * (
+					baseScore.last[0]
+					+ baseScore.last[1]
+					+ baseScore.last[2]
+					+ baseScore.last[3]
+				);
 
+				score = score ++ baseScore.collect { |item|
+					var note = item.copy;
+					note[0] = note[0] + offset;
+					note
+				};
+			};
+			score.postln;
 			// Play score
 			score.do {
 				|item, i|
