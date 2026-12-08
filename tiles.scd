@@ -52,29 +52,29 @@ SynthDef(
 			*/
 
 			baseScore = [
-				[(0 / divisor), atk, sus, rel, perfectFifth, 1.0, (perfectFifth * 2), 2.0, 1.2, 1.0.rand2, 0.5],
-				[(0 / divisor), atk, sus, rel, perfectFifth, 1.0, (perfectFifth * 2), 2.0, 1.2, 1.0.rand2, 0.5],
-				[(15 / divisor), atk, sus, rel, root, 1.0, (root * 2), 2.0, 1.2, 1.0.rand2, 0.5],
-				[(15 / divisor), atk, sus, rel, root, 1.0, (root * 2), 2.0, 1.2, 1.0.rand2, 0.5],
-				[(30 / divisor), atk, sus, rel, (perfectFifth * 2), 1.0, (perfectFifth * 4), 2.0, 1.2, 1.0.rand2, 0.5],
-				[(30 / divisor), atk, sus, rel, (perfectFifth * 2), 1.0, (perfectFifth * 4), 2.0, 1.2, 1.0.rand2, 0.5],
-				[(45 / divisor), atk, sus, rel, (root * 2), 1.0, (root * 4), 2.0, 1.2, 1.0.rand2, 0.5],
-				[(45 / divisor), atk, sus, rel, (root * 2), 1.0, (root * 4), 2.0, 1.2, 1.0.rand2, 0.5],
-				[(60 / divisor), atk, sus, rel, (root * 2), 1.0, (root * 4), 2.0, 1.2, 1.0.rand2, 0.5],
-				[(60 / divisor), atk, sus, rel, (root * 2), 1.0, (root * 4), 2.0, 1.2, 1.0.rand2, 0.5],
-				[(90 / divisor), atk, sus, rel, root, 1.0, (root * 2), 2.0, 1.2, 1.0.rand2, 0.5],
-				[(90 / divisor), atk, sus, rel, root, 1.0, (root * 2), 2.0, 1.2, 1.0.rand2, 0.5],
-				[(105 / divisor), atk, sus, rel, root, 1.0, (root * 2), 2.0, 1.2, 1.0.rand2, 0.5],
-				[(105 / divisor), atk, sus, rel, root, 1.0, (root * 2), 2.0, 1.2, 1.0.rand2, 0.5],
-				[(120 / divisor), atk, sus, rel, (perfectFifth * 2), 1.0, (perfectFifth * 4), 2.0, 1.2, 1.0.rand2, 0.5],
-				[(120 / divisor), atk, sus, rel, (perfectFifth * 2), 1.0, (perfectFifth * 4), 2.0, 1.2, 1.0.rand2, 0.5],
+				[0, atk, sus, rel, perfectFifth, 1.0, (perfectFifth * 2), 2.0, 1.2, 1.0.rand2, 0.5],
+				[0, atk, sus, rel, perfectFifth, 1.0, (perfectFifth * 2), 2.0, 1.2, 1.0.rand2, 0.5],
+				[15, atk, sus, rel, root, 1.0, (root * 2), 2.0, 1.2, 1.0.rand2, 0.5],
+				[15, atk, sus, rel, root, 1.0, (root * 2), 2.0, 1.2, 1.0.rand2, 0.5],
+				[30, atk, sus, rel, (perfectFifth * 2), 1.0, (perfectFifth * 4), 2.0, 1.2, 1.0.rand2, 0.5],
+				[30, atk, sus, rel, (perfectFifth * 2), 1.0, (perfectFifth * 4), 2.0, 1.2, 1.0.rand2, 0.5],
+				[45, atk, sus, rel, (root * 2), 1.0, (root * 4), 2.0, 1.2, 1.0.rand2, 0.5],
+				[45, atk, sus, rel, (root * 2), 1.0, (root * 4), 2.0, 1.2, 1.0.rand2, 0.5],
+				[60, atk, sus, rel, (root * 2), 1.0, (root * 4), 2.0, 1.2, 1.0.rand2, 0.5],
+				[60, atk, sus, rel, (root * 2), 1.0, (root * 4), 2.0, 1.2, 1.0.rand2, 0.5],
+				[90, atk, sus, rel, root, 1.0, (root * 2), 2.0, 1.2, 1.0.rand2, 0.5],
+				[90, atk, sus, rel, root, 1.0, (root * 2), 2.0, 1.2, 1.0.rand2, 0.5],
+				[105, atk, sus, rel, root, 1.0, (root * 2), 2.0, 1.2, 1.0.rand2, 0.5],
+				[105, atk, sus, rel, root, 1.0, (root * 2), 2.0, 1.2, 1.0.rand2, 0.5],
+				[120, atk, sus, rel, (perfectFifth * 2), 1.0, (perfectFifth * 4), 2.0, 1.2, 1.0.rand2, 0.5],
+				[120, atk, sus, rel, (perfectFifth * 2), 1.0, (perfectFifth * 4), 2.0, 1.2, 1.0.rand2, 0.5],
 			];
 
 			// Scheduling code below fixed by GitHub Copilot (which I am deeply ashamed of and should work to understand it better)
 			score = [];
 			divisor.do { |rep|
-				var offset = rep * (
-					baseScore.last[0] // scheduled time
+				var offset = rep * ( // calculate time offset for each repeat
+					(baseScore.last[0] / divisor) // scheduled time
 					+ baseScore.last[1] // attack time
 					+ baseScore.last[2] // sustain time
 					+ baseScore.last[3] // release time
@@ -83,7 +83,7 @@ SynthDef(
 				// Add offset to scheduled times for each iteration
 				score = score ++ baseScore.collect { |item| // returns list with each item modified by function
 					var note = item.copy;
-					note[0] = note[0] + offset;
+					note[0] = (note[0] / divisor) + offset;
 					note
 				};
 			};
