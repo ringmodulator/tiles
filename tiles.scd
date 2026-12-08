@@ -1,4 +1,4 @@
-s.options.numInputBusChannels = 0; // For use with problematic i/o sample rate mispatchesx
+s.options.numInputBusChannels = 0; // For use with problematic i/o sample rate mispatches
 s.boot;
 
 (
@@ -70,23 +70,24 @@ SynthDef(
 				[(120 / divisor), atk, sus, rel, (perfectFifth * 2), 1.0, (perfectFifth * 4), 2.0, 1.2, 1.0.rand2, 0.5],
 			];
 
-			// Scheduling code below fixed by GitHub Copilot (which I am ashamed of) and I don't fully understand it. Work to understand it!
+			// Scheduling code below fixed by GitHub Copilot (which I am deeply ashamed of and should work to understand it better)
 			score = [];
 			divisor.do { |rep|
 				var offset = rep * (
-					baseScore.last[0]
-					+ baseScore.last[1]
-					+ baseScore.last[2]
-					+ baseScore.last[3]
+					baseScore.last[0] // scheduled time
+					+ baseScore.last[1] // attack time
+					+ baseScore.last[2] // sustain time
+					+ baseScore.last[3] // release time
 				);
 
-				score = score ++ baseScore.collect { |item|
+				// Add offset to scheduled times for each iteration
+				score = score ++ baseScore.collect { |item| // returns list with each item modified by function
 					var note = item.copy;
 					note[0] = note[0] + offset;
 					note
 				};
 			};
-			score.postln;
+
 			// Play score
 			score.do {
 				|item, i|
