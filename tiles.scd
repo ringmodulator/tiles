@@ -27,8 +27,8 @@ SynthDef(
 		{
 			// var root = 61.73, // Low B
 			// var root = 65.41, // Low C
-			// var root = 73.42, // Low D
-			var root = 82, // Low E
+			var root = 73.42, // Low D
+			// var root = 82, // Low E
 			// var root = 98, // G
 			// var root = 110, // A
 			minorSecond = root * (15/14),
@@ -56,11 +56,11 @@ SynthDef(
 			*/
 
 			baseScore = [
-				[0, atk, sus, rel, (root * 2), 0.5, (perfectFifth * 4), 2.0, 1.0, 1.0.rand2, mul],
+				[0, atk, sus, rel, (root * 2), 0.5, (root * 4), 2.0, 1.0, 1.0.rand2, mul],
 				[300, atk, sus, rel, majorSeventh, 0.5, (majorSeventh * 2), 2.0, 0.8, 1.0.rand2, (mul * 0.5)],
 				[600, atk, sus, rel, minorThird, 0.5, (minorThird * 2), 1.0, 1.2, 1.0.rand2, mul],
 				[900, atk, sus, rel, (perfectFifth * 2), 2.0, (perfectFifth * 4), 4.0, 1.2, 1.0.rand2, (mul * 0.25)],
-				[1200, atk, sus, rel, root, 0.5, (root * 2), 0.5, 0.2, 1.0.rand2, (mul * 1.5)],
+				[1200, atk, sus, rel, root, 0.5, (root * 2), 0.5, 0.2, 1.0.rand2, mul],
 			];
 
 			// Scheduling code below fixed by GitHub Copilot. Work to understand what it's doing better. More importantly, I'm not sure it's even doing the right thing. Looking at the node treww, sometimes there are 4 voices instead of 5 for periods of time.
