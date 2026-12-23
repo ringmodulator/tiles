@@ -56,7 +56,8 @@ SynthDef(
 			*/
 
 			baseScore = [
-				[600, atk, sus, rel, (minorThird * 2), 1.0, (minorThird * 4), 2.0, 1.2, 1.0.rand2, (mul * 0.6)],
+				//[600, atk, sus, rel, (minorThird * 2), 1.0, (minorThird * 4), 2.0, 1.2, 1.0.rand2, (mul * 0.6)],
+				[0, atk, sus, rel, minorThird, 0.5, (minorThird * 2), 1.0, 1.2, 1.0.rand2, mul],
 			];
 
 			// Scheduling code below fixed by GitHub Copilot. Work to understand what it's doing better. More importantly, I'm not sure it's even doing the right thing. Looking at the node treww, sometimes there are 4 voices instead of 5 for periods of time.
