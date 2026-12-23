@@ -13,7 +13,7 @@ SynthDef(
 		ffreq = XLine.kr(ffreq1, ffreq2, seconds);
 		osc = LFPar.ar(freq: freq); // experiment with other oscillators
 		noise = BrownNoise.ar(mul / 4);
-		filter = MoogVCF.ar(in: osc + noise, fco: ffreq, res: res); // Changed from MoogLadder to this one
+		filter = MoogVCF.ar(in: osc, fco: ffreq, res: res); // Changed from MoogLadder to this one
 		sig = Pan2.ar(filter, pan);
 		Out.ar(out, sig * mul * env.kr(doneAction: 2));
 	}
@@ -22,11 +22,13 @@ SynthDef(
 
 (
 // Function to make and play copies of score at scaled durations
-~makeRoutine = { | divisor = 1, vol = 1 |
+~makeRoutine = { | divisor = 1, vol = 0.0 |
 	Routine(
 		{
 			// var root = 61.73, // Low B
-			var root = 73.42, // Low D
+			// var root = 65.41, // Low C
+			// var root = 73.42, // Low D
+			var root = 82, // Low E
 			// var root = 98, // G
 			// var root = 110, // A
 			minorSecond = root * (15/14),
@@ -45,6 +47,7 @@ SynthDef(
 			atk = 60 / divisor,
 			rel = 60 / divisor,
 			sus = 240 / divisor,
+			mul = vol.dbamp,
 			baseScore,
 			score;
 
@@ -52,13 +55,14 @@ SynthDef(
 			scheduled time, attack, sustain, release, osc freq, osc detune, filter freq, filter detune, resonance, pan, mul
 			*/
 
-			// Maybe so that ASR is not necessarily the same for every note
 			baseScore = [
-				[0, atk, sus, rel, (root * 2), 1.0, (root * 4), 4.0, 1.2, 1.0.rand2, (0.8 * vol)],
-				[300, atk, sus, rel, majorSeventh, 1.0, (majorSeventh * 2), 2.0, 0.8, 1.0.rand2, (0.8 * vol)],
-				[600, atk, sus, rel, (minorSixth * 2), 1.0, (minorSixth * 4), 4.0, 1.2, 1.0.rand2, (0.8 * vol)],
-				[900, atk, sus, rel, (perfectFifth * 2), 1.0, (perfectFifth * 4), 4.0, 1.2, 1.0.rand2, (0.8 * vol)],
-				[1500, atk, sus, rel, root, 1.0, (root * 2), 2.0, 0.5, 1.0.rand2, (0.8 * vol)],
+				[0, atk, sus, rel, root, 1.0, (perfectFifth * 2), 2.0, 0.5, 1.0.rand2, (mul * 0.5)],
+				[0, atk, sus, rel, (root * 2), 1.0, (perfectFifth * 4), 2.0, 0.5, 1.0.rand2, mul],
+				[300, atk, sus, rel, majorSeventh, 1.0, (majorSeventh * 2), 2.0, 0.8, 1.0.rand2, mul],
+				[600, atk, sus, rel, (minorThird * 2), 1.0, (minorThird * 4), 2.0, 1.2, 1.0.rand2, (mul * 0.6)],
+				[900, atk, sus, rel, (perfectFifth * 2), 1.0, (perfectFifth * 4), 2.0, 1.2, 1.0.rand2, (mul * 0.6)],
+				[1200, atk, sus, rel, (root * 2), 1.0, (root * 4), 2.0, 0.5, 1.0.rand2, (mul*0.5)],
+				[1200, atk, sus, rel, root, 1.0, (root * 2), 2.0, 0.5, 1.0.rand2, mul],
 			];
 
 			// Scheduling code below fixed by GitHub Copilot. Work to understand what it's doing better. More importantly, I'm not sure it's even doing the right thing. Looking at the node treww, sometimes there are 4 voices instead of 5 for periods of time.
@@ -118,20 +122,18 @@ SynthDef(
 };
 )
 
-// Parameters: divisor (sets duration and number of repeats), vol (sets relative volume)
+// Parameters: divisor (sets duration and number of repeats), vol (sets relative volume in dB)
 (
-a = ~makeRoutine.(1, 1);
+a = ~makeRoutine.(1, -6.0);
 a.play;
 
-b = ~makeRoutine.(2, 0.5);
+b = ~makeRoutine.(2, -9.0);
 b.play;
 
-c = ~makeRoutine.(3, 0.3);
+c = ~makeRoutine.(3, -12.0);
 c.play;
 
-d = ~makeRoutine.(5, 0.25);
+d = ~makeRoutine.(5, -15.0);
 d.play;
-
-e = ~makeRoutine.(7, 0.14);
-e.play;
 )
+
