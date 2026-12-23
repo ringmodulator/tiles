@@ -6,13 +6,14 @@ SynthDef(
 	\voice,
 	{
 		| out = 0, freq1 = 109, freq2 = 111, ffreq1 = 218, ffreq2 = 222, res = 1.2, mul = 0.5, pan = 0, atk = 20, sus = 600, rel = 20 |
-		var osc, env, filter, freq, ffreq, sig, seconds;
+		var osc, env, filter, freq, ffreq, noise, sig, seconds;
 		seconds = atk + sus + rel;
-		env = Env.new(levels: [0.0001, 1, 1, 0.0001], times: [atk, sus, rel], curve: \exp);
+		env = Env.new(levels: [0, 1, 1, 0], times: [atk, sus, rel], curve: \sine);
 		freq = XLine.kr(freq1, freq2, seconds);
 		ffreq = XLine.kr(ffreq1, ffreq2, seconds);
-		osc = LFTri.ar(freq: freq);
-		filter = MoogLadder.ar(in: osc, ffreq: ffreq, res: res);
+		osc = LFPar.ar(freq: freq); // experiment with other oscillators
+		noise = BrownNoise.ar(mul / 4);
+		filter = MoogVCF.ar(in: osc, fco: ffreq, res: res); // Changed from MoogLadder to this one
 		sig = Pan2.ar(filter, pan);
 		Out.ar(out, sig * mul * env.kr(doneAction: 2));
 	}
@@ -21,12 +22,14 @@ SynthDef(
 
 (
 // Function to make and play copies of score at scaled durations
-~makeRoutine = { | divisor = 1 |
+~makeRoutine = { | divisor = 1, vol = 0.0 |
 	Routine(
 		{
 			// var root = 61.73, // Low B
+			// var root = 65.41, // Low C
 			// var root = 73.42, // Low D
-			var root = 98, // G
+			var root = 82, // Low E
+			// var root = 98, // G
 			// var root = 110, // A
 			minorSecond = root * (15/14),
 			majorSecond = root * (8/7),
@@ -43,7 +46,8 @@ SynthDef(
 			majorSeventh = root * (15/8),
 			atk = 60 / divisor,
 			rel = 60 / divisor,
-			sus = 600 / divisor,
+			sus = 240 / divisor,
+			mul = vol.dbamp,
 			baseScore,
 			score;
 
@@ -52,38 +56,29 @@ SynthDef(
 			*/
 
 			baseScore = [
-				[(0 / divisor), atk, sus, rel, perfectFifth, 1.0, (perfectFifth * 2), 2.0, 1.2, 1.0.rand2, 0.5],
-				[(0 / divisor), atk, sus, rel, perfectFifth, 1.0, (perfectFifth * 2), 2.0, 1.2, 1.0.rand2, 0.5],
-				[(15 / divisor), atk, sus, rel, root, 1.0, (root * 2), 2.0, 1.2, 1.0.rand2, 0.5],
-				[(15 / divisor), atk, sus, rel, root, 1.0, (root * 2), 2.0, 1.2, 1.0.rand2, 0.5],
-				[(30 / divisor), atk, sus, rel, (perfectFifth * 2), 1.0, (perfectFifth * 4), 2.0, 1.2, 1.0.rand2, 0.5],
-				[(30 / divisor), atk, sus, rel, (perfectFifth * 2), 1.0, (perfectFifth * 4), 2.0, 1.2, 1.0.rand2, 0.5],
-				[(45 / divisor), atk, sus, rel, (root * 2), 1.0, (root * 4), 2.0, 1.2, 1.0.rand2, 0.5],
-				[(45 / divisor), atk, sus, rel, (root * 2), 1.0, (root * 4), 2.0, 1.2, 1.0.rand2, 0.5],
-				[(60 / divisor), atk, sus, rel, (root * 2), 1.0, (root * 4), 2.0, 1.2, 1.0.rand2, 0.5],
-				[(60 / divisor), atk, sus, rel, (root * 2), 1.0, (root * 4), 2.0, 1.2, 1.0.rand2, 0.5],
-				[(90 / divisor), atk, sus, rel, root, 1.0, (root * 2), 2.0, 1.2, 1.0.rand2, 0.5],
-				[(90 / divisor), atk, sus, rel, root, 1.0, (root * 2), 2.0, 1.2, 1.0.rand2, 0.5],
-				[(105 / divisor), atk, sus, rel, root, 1.0, (root * 2), 2.0, 1.2, 1.0.rand2, 0.5],
-				[(105 / divisor), atk, sus, rel, root, 1.0, (root * 2), 2.0, 1.2, 1.0.rand2, 0.5],
-				[(120 / divisor), atk, sus, rel, (perfectFifth * 2), 1.0, (perfectFifth * 4), 2.0, 1.2, 1.0.rand2, 0.5],
-				[(120 / divisor), atk, sus, rel, (perfectFifth * 2), 1.0, (perfectFifth * 4), 2.0, 1.2, 1.0.rand2, 0.5],
+				[0, atk, sus, rel, root, 1.0, (perfectFifth * 2), 2.0, 0.5, 1.0.rand2, (mul * 0.5)],
+				[0, atk, sus, rel, (root * 2), 1.0, (perfectFifth * 4), 2.0, 0.5, 1.0.rand2, mul],
+				[300, atk, sus, rel, majorSeventh, 1.0, (majorSeventh * 2), 2.0, 0.8, 1.0.rand2, mul],
+				[600, atk, sus, rel, (minorThird * 2), 1.0, (minorThird * 4), 2.0, 1.2, 1.0.rand2, (mul * 0.6)],
+				[900, atk, sus, rel, (perfectFifth * 2), 1.0, (perfectFifth * 4), 2.0, 1.2, 1.0.rand2, (mul * 0.6)],
+				[1200, atk, sus, rel, (root * 2), 1.0, (root * 4), 2.0, 0.5, 1.0.rand2, (mul*0.5)],
+				[1200, atk, sus, rel, root, 1.0, (root * 2), 2.0, 0.5, 1.0.rand2, mul],
 			];
 
-			// Scheduling code below fixed by GitHub Copilot (which I am deeply ashamed of and should work to understand it better)
+			// Scheduling code below fixed by GitHub Copilot. Work to understand what it's doing better. More importantly, I'm not sure it's even doing the right thing. Looking at the node treww, sometimes there are 4 voices instead of 5 for periods of time.
 			score = [];
 			divisor.do { |rep|
-				var offset = rep * (
-					baseScore.last[0] // scheduled time
-					+ baseScore.last[1] // attack time
-					+ baseScore.last[2] // sustain time
-					+ baseScore.last[3] // release time
+				var offset = rep * ( // calculate time offset for each repeat
+					(baseScore.last[0] / divisor) // scheduled time
+					+ atk // attack time
+					+ sus // sustain time
+					+ rel // release time
 				);
 
 				// Add offset to scheduled times for each iteration
 				score = score ++ baseScore.collect { |item| // returns list with each item modified by function
-					var note = item.copy;
-					note[0] = note[0] + offset;
+					var note = item.copy; // why .copy?
+					note[0] = (note[0] / divisor) + offset;
 					note
 				};
 			};
@@ -110,6 +105,7 @@ SynthDef(
 						\out, 0,
 						\atk, atk,
 						\sus, sus,
+						\rel, rel,
 						\freq1, freq1,
 						\freq2, freq2,
 						\ffreq1, ffreq1,
@@ -126,11 +122,18 @@ SynthDef(
 };
 )
 
+// Parameters: divisor (sets duration and number of repeats), vol (sets relative volume in dB)
 (
-x = ~makeRoutine.(1);
-y = ~makeRoutine.(2);
-z = ~makeRoutine.(3);
-x.play;
-y.play;
-z.play;
+a = ~makeRoutine.(1, -6.0);
+a.play;
+
+b = ~makeRoutine.(2, -9.0);
+b.play;
+
+c = ~makeRoutine.(3, -12.0);
+c.play;
+
+d = ~makeRoutine.(5, -15.0);
+d.play;
 )
+
