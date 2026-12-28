@@ -74,7 +74,7 @@ freqs = [ // oscillator frequencies
 		minorThird * 2
 	],
 	[
-		minorSeventh * 2
+		majorSeventh * 2
 	],
 	[
 		root * 4

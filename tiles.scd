@@ -34,6 +34,7 @@ SynthDef(
 			majorSecond = root * (8/7),
 			septimalMinorThird = root * (7/6),
 			minorThird = root * (6/5),
+			tridecimalThird = root * (13/11),
 			majorThird = root * (5/4),
 			perfectFourth = root * (4/3),
 			augmentedFourth = root * (7/5),
@@ -57,7 +58,7 @@ SynthDef(
 			baseScore = [
 				[0, atk, sus, rel, (root * 2), 0.5, (root * 4), 2.0, 1.0, 1.0.rand2, mul],
 				[300, atk, sus, rel, majorSeventh, 0.5, (majorSeventh * 2), 2.0, 0.8, 1.0.rand2, (mul * 0.5)],
-				[600, atk, sus, rel, minorThird, 0.5, (minorThird * 2), 1.0, 1.2, 1.0.rand2, mul],
+				[600, atk, sus, rel, tridecimalThird, 0.5, (tridecimalThird * 2), 1.0, 1.2, 1.0.rand2, mul],
 				[900, atk, sus, rel, (perfectFifth * 2), 2.0, (perfectFifth * 4), 4.0, 1.2, 1.0.rand2, (mul * 0.25)],
 				[1200, atk, sus, rel, root, 0.5, (root * 2), 0.5, 0.2, 1.0.rand2, mul],
 			];
