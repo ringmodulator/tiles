@@ -25,8 +25,8 @@ SynthDef(
 	Routine(
 		{
 			// var root = 61.73, // Low B
-			// var root = 65.41, // Low C
-			var root = 73.42, // Low D
+			var root = 65.41, // Low C
+			// var root = 73.42, // Low D
 			// var root = 82, // Low E
 			// var root = 98, // G
 			// var root = 110, // A
