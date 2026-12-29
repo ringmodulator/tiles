@@ -46,7 +46,7 @@ SynthDef(
 			majorSeventh = root * (15/8),
 			atk = 60 / divisor,
 			rel = 60 / divisor,
-			sus = 240 / divisor,
+			sus = 180 / divisor,
 			mul = vol.dbamp,
 			baseScore,
 			score;
