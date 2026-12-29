@@ -1,4 +1,4 @@
-s.options.numInputBusChannels = 0; // For use with problematic i/o sample rate mispatches
+s.options.numInputBusChannels = 0; // For use with problematic i/o sample rate mismatches
 s.boot;
 
 (
@@ -6,13 +6,12 @@ SynthDef(
 	\voice,
 	{
 		| out = 0, freq1 = 109, freq2 = 111, ffreq1 = 218, ffreq2 = 222, res = 1.2, mul = 0.5, pan = 0, atk = 20, sus = 600, rel = 20 |
-		var osc, env, filter, freq, ffreq, noise, sig, seconds;
+		var osc, env, filter, freq, ffreq, sig, seconds;
 		seconds = atk + sus + rel;
 		env = Env.new(levels: [0, 1, 1, 0], times: [atk, sus, rel], curve: \sine);
 		freq = XLine.kr(freq1, freq2, seconds);
 		ffreq = XLine.kr(ffreq1, ffreq2, seconds);
 		osc = LFPar.ar(freq: freq); // experiment with other oscillators
-		noise = BrownNoise.ar(mul / 4);
 		filter = MoogVCF.ar(in: osc, fco: ffreq, res: res); // Changed from MoogLadder to this one
 		sig = Pan2.ar(filter, pan);
 		Out.ar(out, sig * mul * env.kr(doneAction: 2));
@@ -26,15 +25,16 @@ SynthDef(
 	Routine(
 		{
 			// var root = 61.73, // Low B
-			// var root = 65.41, // Low C
+			var root = 65.41, // Low C
 			// var root = 73.42, // Low D
-			var root = 82, // Low E
+			// var root = 82, // Low E
 			// var root = 98, // G
 			// var root = 110, // A
 			minorSecond = root * (15/14),
 			majorSecond = root * (8/7),
 			septimalMinorThird = root * (7/6),
 			minorThird = root * (6/5),
+			tridecimalThird = root * (13/11),
 			majorThird = root * (5/4),
 			perfectFourth = root * (4/3),
 			augmentedFourth = root * (7/5),
@@ -46,7 +46,7 @@ SynthDef(
 			majorSeventh = root * (15/8),
 			atk = 60 / divisor,
 			rel = 60 / divisor,
-			sus = 240 / divisor,
+			sus = 180 / divisor,
 			mul = vol.dbamp,
 			baseScore,
 			score;
@@ -56,13 +56,11 @@ SynthDef(
 			*/
 
 			baseScore = [
-				[0, atk, sus, rel, root, 1.0, (perfectFifth * 2), 2.0, 0.5, 1.0.rand2, (mul * 0.5)],
-				[0, atk, sus, rel, (root * 2), 1.0, (perfectFifth * 4), 2.0, 0.5, 1.0.rand2, mul],
-				[300, atk, sus, rel, majorSeventh, 1.0, (majorSeventh * 2), 2.0, 0.8, 1.0.rand2, mul],
-				[600, atk, sus, rel, (minorThird * 2), 1.0, (minorThird * 4), 2.0, 1.2, 1.0.rand2, (mul * 0.6)],
-				[900, atk, sus, rel, (perfectFifth * 2), 1.0, (perfectFifth * 4), 2.0, 1.2, 1.0.rand2, (mul * 0.6)],
-				[1200, atk, sus, rel, (root * 2), 1.0, (root * 4), 2.0, 0.5, 1.0.rand2, (mul*0.5)],
-				[1200, atk, sus, rel, root, 1.0, (root * 2), 2.0, 0.5, 1.0.rand2, mul],
+				[0, atk, sus, rel, (root * 2), 0.5, (root * 4), 2.0, 1.0, 1.0.rand2, mul],
+				[240, atk, sus, rel, majorSeventh, 0.5, (majorSeventh * 2), 2.0, 0.8, 1.0.rand2, (mul * 0.5)],
+				[480, atk, sus, rel, minorThird, 0.5, (minorThird * 2), 1.0, 1.2, 1.0.rand2, mul],
+				[720, atk, sus, rel, (perfectFifth * 2), 2.0, (perfectFifth * 4), 4.0, 1.2, 1.0.rand2, (mul * 0.25)],
+				[900, atk, sus, rel, root, 0.5, (root * 2), 0.5, 0.2, 1.0.rand2, mul],
 			];
 
 			// Scheduling code below fixed by GitHub Copilot. Work to understand what it's doing better. More importantly, I'm not sure it's even doing the right thing. Looking at the node treww, sometimes there are 4 voices instead of 5 for periods of time.
@@ -124,16 +122,16 @@ SynthDef(
 
 // Parameters: divisor (sets duration and number of repeats), vol (sets relative volume in dB)
 (
-a = ~makeRoutine.(1, -6.0);
+a = ~makeRoutine.(1, -3.0);
 a.play;
 
-b = ~makeRoutine.(2, -9.0);
+b = ~makeRoutine.(2, -6.0);
 b.play;
 
-c = ~makeRoutine.(3, -12.0);
+c = ~makeRoutine.(3, -9.0);
 c.play;
 
-d = ~makeRoutine.(5, -15.0);
+d = ~makeRoutine.(5, -12.0);
 d.play;
 )
 
