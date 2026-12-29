@@ -7,12 +7,12 @@ SynthDef(
 	{
 		| out = 0, freq1 = 109, freq2 = 111, ffreq1 = 218, ffreq2 = 222, res = 1.2, mul = 0.5, pan = 0, atk = 20, sus = 600, rel = 20 |
 		var osc, env, filter, freq, ffreq, sig, seconds;
-		seconds = atk + sus + rel;
+		seconds = atk + sus + rel; // Calculate length of envelope
 		env = Env.new(levels: [0, 1, 1, 0], times: [atk, sus, rel], curve: \sine);
-		freq = XLine.kr(freq1, freq2, seconds);
-		ffreq = XLine.kr(ffreq1, ffreq2, seconds);
-		osc = LFPar.ar(freq: freq); // experiment with other oscillators
-		filter = MoogVCF.ar(in: osc, fco: ffreq, res: res); // Changed from MoogLadder to this one
+		freq = XLine.kr(freq1, freq2, seconds); // Pitch drift for oscillator
+		ffreq = XLine.kr(ffreq1, ffreq2, seconds); // Pitch drift for filter
+		osc = LFPar.ar(freq: freq);
+		filter = MoogVCF.ar(in: osc, fco: ffreq, res: res);
 		sig = Pan2.ar(filter, pan);
 		Out.ar(out, sig * mul * env.kr(doneAction: 2));
 	}
