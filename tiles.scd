@@ -79,6 +79,20 @@ SynthDef(
 					note[0] = (note[0] / divisor) + offset;
 					note
 				};
+
+				// Print message for loudest, longest notes
+				if (divisor == 1,
+					{
+						score.do {
+							|item, i|
+							SystemClock.sched (item[0], {
+								("Voice 1, note " ++ (i + 1) ++ " start").postln;
+							})
+						}
+
+					},
+					{}
+				);
 			};
 
 			// Play score
