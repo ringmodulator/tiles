@@ -77,22 +77,21 @@ SynthDef(
 				score = score ++ baseScore.collect { |item| // returns list with each item modified by function
 					var note = item.copy; // why .copy?
 					note[0] = (note[0] / divisor) + offset;
+					note.add(divisor);
 					note
 				};
 
-				// Print message for loudest, longest notes
-				if (divisor == 1,
-					{
-						score.do {
-							|item, i|
-							SystemClock.sched (item[0], {
-								("Voice 1, note " ++ (i + 1) ++ " start").postln;
-							})
-						}
+			};
 
-					},
-					{}
-				);
+			// Print messages when notes start.
+			score.do {|item, i|
+				var time = item[0],
+				divisor = item.last,
+				scorePosition = i.mod(baseScore.size) + 1;
+				SystemClock.sched (time, {
+					("Divisor " ++ divisor ++ ", note " ++ scorePosition ++ " start").postln;
+					("").postln;
+				});
 			};
 
 			// Play score
@@ -113,6 +112,7 @@ SynthDef(
 				mul = item[10];
 
 				SystemClock.sched (time, {
+
 					Synth( \voice, [
 						\out, 0,
 						\atk, atk,
@@ -139,13 +139,13 @@ SynthDef(
 a = ~makeRoutine.(1, -2.0);
 a.play;
 
-b = ~makeRoutine.(2, -5.0);
+b = ~makeRoutine.(2, -4.0);
 b.play;
 
-c = ~makeRoutine.(3, -8.0);
+c = ~makeRoutine.(3, -6.0);
 c.play;
 
-d = ~makeRoutine.(5, -11.0);
+d = ~makeRoutine.(5, -8.0);
 d.play;
 )
 
