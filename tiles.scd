@@ -136,16 +136,16 @@ SynthDef(
 
 // Parameters: divisor (sets duration and number of repeats), vol (sets relative volume in dB)
 (
-a = ~makeRoutine.(1, -3.0);
+a = ~makeRoutine.(1, -2.0);
 a.play;
 
-b = ~makeRoutine.(2, -6.0);
+b = ~makeRoutine.(2, -5.0);
 b.play;
 
-c = ~makeRoutine.(3, -9.0);
+c = ~makeRoutine.(3, -8.0);
 c.play;
 
-d = ~makeRoutine.(5, -12.0);
+d = ~makeRoutine.(5, -11.0);
 d.play;
 )
 

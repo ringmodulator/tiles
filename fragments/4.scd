@@ -1,4 +1,4 @@
-s.options.numInputBusChannels = 0; // For use with problematic i/o sample rate mispatches
+s.options.numInputBusChannels = 0; // For use with problematic i/o sample rate mismatches
 s.boot;
 
 (
@@ -6,14 +6,13 @@ SynthDef(
 	\voice,
 	{
 		| out = 0, freq1 = 109, freq2 = 111, ffreq1 = 218, ffreq2 = 222, res = 1.2, mul = 0.5, pan = 0, atk = 20, sus = 600, rel = 20 |
-		var osc, env, filter, freq, ffreq, noise, sig, seconds;
-		seconds = atk + sus + rel;
+		var osc, env, filter, freq, ffreq, sig, seconds;
+		seconds = atk + sus + rel; // Calculate length of envelope
 		env = Env.new(levels: [0, 1, 1, 0], times: [atk, sus, rel], curve: \sine);
-		freq = XLine.kr(freq1, freq2, seconds);
-		ffreq = XLine.kr(ffreq1, ffreq2, seconds);
-		osc = LFPar.ar(freq: freq); // experiment with other oscillators
-		noise = BrownNoise.ar(mul / 4);
-		filter = MoogVCF.ar(in: osc, fco: ffreq, res: res); // Changed from MoogLadder to this one
+		freq = XLine.kr(freq1, freq2, seconds); // Pitch drift for oscillator
+		ffreq = XLine.kr(ffreq1, ffreq2, seconds); // Pitch drift for filter
+		osc = LFPar.ar(freq: freq);
+		filter = MoogVCF.ar(in: osc, fco: ffreq, res: res);
 		sig = Pan2.ar(filter, pan);
 		Out.ar(out, sig * mul * env.kr(doneAction: 2));
 	}
@@ -26,8 +25,8 @@ SynthDef(
 	Routine(
 		{
 			// var root = 61.73, // Low B
-			// var root = 65.41, // Low C
-			var root = 73.42, // Low D
+			var root = 65.41, // Low C
+			// var root = 73.42, // Low D
 			// var root = 82, // Low E
 			// var root = 98, // G
 			// var root = 110, // A
@@ -35,6 +34,7 @@ SynthDef(
 			majorSecond = root * (8/7),
 			septimalMinorThird = root * (7/6),
 			minorThird = root * (6/5),
+			tridecimalThird = root * (13/11),
 			majorThird = root * (5/4),
 			perfectFourth = root * (4/3),
 			augmentedFourth = root * (7/5),
@@ -46,7 +46,7 @@ SynthDef(
 			majorSeventh = root * (15/8),
 			atk = 60 / divisor,
 			rel = 60 / divisor,
-			sus = 240 / divisor,
+			sus = 180 / divisor,
 			mul = vol.dbamp,
 			baseScore,
 			score;
@@ -56,7 +56,6 @@ SynthDef(
 			*/
 
 			baseScore = [
-				//[900, atk, sus, rel, (perfectFifth * 2), 1.0, (perfectFifth * 4), 2.0, 1.2, 1.0.rand2, (mul * 0.6)],
 				[0, atk, sus, rel, (perfectFifth * 2), 2.0, (perfectFifth * 4), 4.0, 1.2, 1.0.rand2, (mul * 0.25)],
 			];
 
@@ -76,6 +75,20 @@ SynthDef(
 					note[0] = (note[0] / divisor) + offset;
 					note
 				};
+
+				// Print message for loudest, longest notes
+				if (divisor == 1,
+					{
+						score.do {
+							|item, i|
+							SystemClock.sched (item[0], {
+								("Voice 1, note " ++ (i + 1) ++ " start").postln;
+							})
+						}
+
+					},
+					{}
+				);
 			};
 
 			// Play score
@@ -119,16 +132,16 @@ SynthDef(
 
 // Parameters: divisor (sets duration and number of repeats), vol (sets relative volume in dB)
 (
-a = ~makeRoutine.(1, -6.0);
+a = ~makeRoutine.(1, -3.0);
 a.play;
 
-b = ~makeRoutine.(2, -9.0);
+b = ~makeRoutine.(2, -6.0);
 b.play;
 
-c = ~makeRoutine.(3, -12.0);
+c = ~makeRoutine.(3, -9.0);
 c.play;
 
-d = ~makeRoutine.(5, -15.0);
+d = ~makeRoutine.(5, -12.0);
 d.play;
 )
 
