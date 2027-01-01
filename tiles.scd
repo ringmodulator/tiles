@@ -83,14 +83,16 @@ SynthDef(
 
 			};
 
-			// Print messages when notes start. I'm not 100% sure why this works
+			// Print messages when notes start.
 			score.do {|item, i|
-					var time = item[0], divisor = item.last;
-					SystemClock.sched (time, {
-					("Divisor " ++ divisor ++ ", note " ++ (i + 1) ++ " start").postln;
+				var time = item[0],
+				divisor = item.last,
+				scorePosition = i.mod(baseScore.size) + 1;
+				SystemClock.sched (time, {
+					("Divisor " ++ divisor ++ ", note " ++ scorePosition ++ " start").postln;
 					("").postln;
-					});
-				};
+				});
+			};
 
 			// Play score
 			score.do {
